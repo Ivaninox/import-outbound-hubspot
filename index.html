@@ -112,10 +112,26 @@ td .guess{font-style:italic;color:var(--muted)}
 .count{font-size:14px;min-width:0;flex:1 1 280px}
 .count b{font-weight:600;font-variant-numeric:tabular-nums}
 .count span{color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.tools .btn2{align-self:auto}
+.btn2:disabled{color:var(--muted);cursor:not-allowed}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.tog input{width:16px;height:16px;accent-color:var(--accent)}
+.tog span{color:var(--muted)}
+th.c-x{color:var(--muted);font-weight:500}
+.c-x{min-width:150px}
+tr.added td.st{box-shadow:inset 3px 0 0 var(--accent)}
+.callout{margin:0;padding:10px 12px;border-radius:6px;background:var(--warn-bg);color:var(--ink);font-size:14px;max-width:80ch}
+.callout b{color:var(--warn);font-weight:600}
+.own{display:flex;align-items:center}
+.own select{height:44px;padding:0 8px;border:1px solid var(--border);border-right:0;border-radius:8px 0 0 8px;background:var(--surface)}
+.own button{height:44px;padding:0 14px;border:1px solid var(--border);border-radius:0 8px 8px 0;background:var(--surface);cursor:pointer;font-weight:500;white-space:nowrap}
+.own button:hover:not(:disabled){border-color:var(--ink)}
+.own button:disabled{color:var(--muted);cursor:not-allowed}
 .cta{height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--brand);color:#181b1d;font-weight:600;cursor:pointer;white-space:nowrap}
 .cta:hover:not(:disabled){filter:brightness(.94)}
 .cta:disabled{background:var(--sunk);color:var(--muted);cursor:not-allowed}
-@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.chips{margin-left:0}.private{margin-left:0;flex-basis:100%}.pasterow{flex-direction:column;align-items:stretch}.cta{width:100%}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.chips{margin-left:0}.private{margin-left:0;flex-basis:100%}.pasterow{flex-direction:column;align-items:stretch}.cta{width:100%}.own{width:100%}.own button{flex:1}
   th:first-child,td:first-child{position:static}}
 @media (prefers-reduced-motion:reduce){.drop{transition:none}}
 </style>
@@ -130,7 +146,7 @@ td .guess{font-style:italic;color:var(--muted)}
 <div class="gut content"><div class="wrap">
   <div>
     <h1>Prépare ta liste pour HubSpot</h1>
-    <p class="lede">Dépose ton export, corrige ce qui est en rouge, puis télécharge le fichier à importer. Les numéros, les noms et les valeurs HubSpot sont remis au bon format pour toi.</p>
+    <p class="lede">Dépose ton export, corrige ce qui est en rouge, puis télécharge le fichier à importer. Tu peux aussi ajouter des contacts, corriger toutes les colonnes de ton fichier et récupérer ta version corrigée. Les numéros, les noms et les valeurs HubSpot sont remis au bon format pour toi.</p>
   </div>
 
   <div class="grid">
@@ -169,16 +185,18 @@ td .guess{font-style:italic;color:var(--muted)}
       <div class="chips" id="chips" role="group" aria-label="Filtrer les contacts"></div>
     </div>
     <p class="demo" id="demo"><b>Exemple avec des contacts fictifs.</b> Il montre ce que fait la page. Dépose ton fichier pour le remplacer.</p>
+    <div class="tools">
+      <button class="btn2" id="addRow" type="button">+ Ajouter un contact</button>
+      <label class="tog" id="extraTog" hidden><input type="checkbox" id="showExtra">Afficher les autres colonnes de ton fichier <span id="exN"></span></label>
+    </div>
     <details class="cols" id="cols">
       <summary id="colsS"></summary>
       <div class="colgrid" id="colgrid"></div>
-      <p class="colnote">Changer une colonne relit le fichier : les corrections faites dans le tableau sont perdues.</p>
+      <p class="colnote">Changer une colonne relit le fichier. Tes corrections faites dans le tableau sont gardées.</p>
     </details>
     <div class="tablewrap" id="tw">
       <table>
-        <thead><tr>
-          <th>État</th><th class="c-first">Prénom</th><th class="c-last">Nom</th><th class="c-email">Email</th><th class="c-phone">Téléphone</th><th class="c-company">Entreprise</th><th class="c-job">Poste</th><th class="c-sector">Secteur</th><th class="c-city">Ville</th><th class="c-act"><span hidden>Action</span></th>
-        </tr></thead>
+        <thead id="thead"></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -198,13 +216,14 @@ td .guess{font-style:italic;color:var(--muted)}
       <li>Choisis de <b>créer uniquement de nouveaux contacts</b> : un contact déjà dans HubSpot garde son statut, sa source et son propriétaire.</li>
       <li>Vérifie que chaque colonne est associée à une propriété : aucune ne doit être ignorée.</li>
       <li>Choisis-toi comme <b>propriétaire</b> pour tout le fichier.</li>
-      <li>Ne passe pas les contacts en <b>marketing</b> : ce statut est facturé et compte pour tout le mois.</li>
     </ol>
+    <p class="callout"><b>À la dernière étape de l'import, ne coche pas la case « contacts marketing ».</b> Laisse-la vide : HubSpot crée alors tes contacts en non marketing. Un contact marketing est facturé à FFY et compte pour tout le mois, même s'il repasse en non marketing le lendemain.</p>
   </section>
 </div></div>
 
 <div class="bar gut"><div class="wrap">
   <p class="count" id="count" role="status" style="margin:0"></p>
+  <div class="own"><select id="ownFmt" aria-label="Format de ton fichier corrigé"><option value="xlsx">Excel</option><option value="csv">CSV</option></select><button id="own" type="button" disabled>Télécharger mon fichier corrigé</button></div>
   <button class="cta" id="dl" type="button" disabled>Télécharger pour HubSpot</button>
 </div></div>
 </main>
@@ -241,7 +260,8 @@ SECTEURS.forEach(([l,v])=>{SECT_INDEX.set(norm(l),l);SECT_INDEX.set(norm(v),l)})
 const SECT_VALUE=new Map(SECTEURS);
 const SECT_VIDES=new Set(["non renseigne","etudiant e","etudiante","etudiant"]);
 
-const S={table:null,header:[],mapping:{},phoneExtra:[],rows:[],filter:"all",limit:200,sample:true,fileName:""};
+const S={table:null,header:[],mapping:{},phoneExtra:[],rows:[],filter:"all",limit:200,sample:true,fileName:"",edits:new Map(),extra:[],showExtra:false,delim:";",hasHeader:true};
+const FIELD_LABEL=Object.fromEntries(FIELDS);
 
 /* ---------- Lecture des fichiers ---------- */
 function parseDelimited(text){
@@ -263,6 +283,7 @@ function parseDelimited(text){
     else if(c!=="\r")cur+=c;
   }
   row.push(cur);rows.push(row);
+  rows.delim=delim;
   return rows;
 }
 function decode(buf){
@@ -334,6 +355,8 @@ function load(matrix,name,sample=false){
   const d=detect(matrix);
   if(!d||!d.data.length){showErr("Ce fichier ne contient aucune ligne de contact.");return}
   S.table=d.data;S.header=d.header;S.mapping=d.map;S.phoneExtra=d.extra;S.lineOffset=d.hasHeader?2:1;S.sample=sample;S.fileName=name;S.limit=200;
+  S.edits=new Map();S.hasHeader=d.hasHeader;S.delim=matrix.delim===","?",":";";
+  if(!sample)$("#ownFmt").value=/\.(xlsx?|xlsm)$/i.test(name)?"xlsx":"csv";
   if(!sample){$("#sector").value=""}
   build();
   S.filter=sample?"all":(S.rows.some(r=>r._st==="error")?"error":"all");
@@ -399,10 +422,13 @@ function build(){
     const rawSec=get(r,"sector"),ns=norm(rawSec);
     const email=get(r,"email").toLowerCase();
     const company=get(r,"company"),job=get(r,"job"),city=cleanCity(get(r,"city"));
-    if(!(first||last||email||phone||company))return;
+    const ed=S.edits.get(i);
+    if(!(first||last||email||phone||company)&&!(ed&&ed.added))return;
     const pn=normPhone(phone);
-    S.rows.push({id:i,line:i+S.lineOffset,first:titleName(first),last:titleName(last),email,phone:pn.ok?pn.v:phone,companyOwn:company,job,city,
-      sectorFile:SECT_INDEX.get(ns)||"",sectorRaw:SECT_VIDES.has(ns)?"":rawSec,sectorManual:null,removed:false});
+    const row={id:i,line:i+S.lineOffset,first:titleName(first),last:titleName(last),email,phone:pn.ok?pn.v:phone,companyOwn:company,job,city,
+      sectorFile:SECT_INDEX.get(ns)||"",sectorRaw:SECT_VIDES.has(ns)?"":rawSec,sectorManual:null,removed:false};
+    if(ed)Object.assign(row,ed);   // corrections faites dans le tableau : elles survivent à un changement de colonnes
+    S.rows.push(row);
   });
   compute();
 }
@@ -469,35 +495,49 @@ const LABEL={error:"À corriger",warn:"À relire",ok:"Prêt",dup:"Doublon",remov
 const SECTOR_OPTS='<option value="">À choisir</option>'+SECTEURS.map(([l])=>`<option value="${esc(l)}">${esc(l)}</option>`).join("");
 function statusCell(r){
   const list=r._msg.length?"<ul>"+r._msg.map(m=>`<li>${esc(m)}</li>`).join("")+"</ul>":"";
-  return `<span class="ln">ligne ${r.line}</span><span class="pill">${LABEL[r._st]}</span>${list}`;
+  return `<span class="ln">${r.added?"ajouté":"ligne "+r.line}</span><span class="pill">${LABEL[r._st]}</span>${list}`;
 }
 function rowHtml(r){
   const inp=(f,v,lab,cls="")=>`<input id="c${r.id}-${f}" data-f="${f}" value="${esc(v)}" aria-label="${lab} ligne ${r.line}" class="${cls}" spellcheck="false" autocomplete="off">`;
-  return `<tr data-id="${r.id}" class="${r._st}">
+  return `<tr data-id="${r.id}" class="${r._st}${r.added?" added":""}">
    <td class="st">${statusCell(r)}</td>
    <td>${inp("first",r.first,"Prénom")}</td><td>${inp("last",r.last,"Nom")}</td>
    <td>${inp("email",r.email,"Email")}</td><td>${inp("phone",r._phone,"Téléphone")}</td>
    <td>${inp("company",r._company,"Entreprise")}</td><td>${inp("job",r.job,"Poste")}</td>
    <td><select id="c${r.id}-sector" data-f="sector" aria-label="Secteur ligne ${r.line}">${SECTOR_OPTS}</select></td>
-   <td>${inp("city",r.city,"Ville")}</td>
+   <td>${inp("city",r.city,"Ville")}</td>${extraCells(r)}
    <td><button class="linkbtn" type="button" data-act="toggle">${r.removed?"Remettre":"Retirer"}</button></td></tr>`;
 }
+function extraCells(r){
+  if(!S.showExtra)return "";
+  const raw=S.table[r.id]||[];
+  return S.extra.map(i=>`<td><input data-x="${i}" value="${esc(raw[i])}" aria-label="${esc(S.header[i])} ligne ${r.line}" spellcheck="false" autocomplete="off"></td>`).join("");
+}
+function renderHead(){
+  const ex=S.showExtra?S.extra.map(i=>`<th class="c-x" title="Colonne de ton fichier">${esc(S.header[i])}</th>`).join(""):"";
+  $("#thead").innerHTML=`<tr><th>État</th><th class="c-first">Prénom</th><th class="c-last">Nom</th><th class="c-email">Email</th><th class="c-phone">Téléphone</th><th class="c-company">Entreprise</th><th class="c-job">Poste</th><th class="c-sector">Secteur</th><th class="c-city">Ville</th>${ex}<th class="c-act"><span hidden>Action</span></th></tr>`;
+}
 function patchRow(tr,r){
-  tr.className=r._st;
+  tr.className=r._st+(r.added?" added":"");
   tr.querySelector(".st").innerHTML=statusCell(r);
   const q=f=>tr.querySelector(`[data-f="${f}"]`);
   const comp=q("company"),ph=q("phone"),sec=q("sector");
   if(document.activeElement!==comp)comp.value=r._company;
   if(document.activeElement!==ph)ph.value=r._phone;
+  for(const f of ["first","last"]){const el=q(f);if(document.activeElement!==el)el.value=r[f]}
   sec.value=r._sector;
   comp.classList.toggle("guess",!r.companyOwn&&!!r._company);
   for(const f of ["email","phone","company","sector"])q(f).classList.toggle("bad",r._bad.has(f));
   tr.querySelector("[data-act]").textContent=r.removed?"Remettre":"Retirer";
 }
-function visible(){return S.filter==="all"?S.rows:S.rows.filter(r=>r._st===S.filter)}
+function visible(){
+  const v=S.filter==="all"?S.rows:S.rows.filter(r=>r._st===S.filter);
+  return [...v.filter(r=>r.added).reverse(),...v.filter(r=>!r.added)];   // les contacts ajoutés à la main restent en haut
+}
 function renderTable(){
+  renderHead();
   const v=visible(),body=$("#rows");
-  if(!v.length){body.innerHTML=`<tr><td class="empty" colspan="10">Aucun contact dans cette vue.</td></tr>`;$("#more").hidden=true;return}
+  if(!v.length){body.innerHTML=`<tr><td class="empty" colspan="${10+(S.showExtra?S.extra.length:0)}">Aucun contact dans cette vue.</td></tr>`;$("#more").hidden=true;return}
   body.innerHTML=v.slice(0,S.limit).map(rowHtml).join("");
   body.querySelectorAll("tr[data-id]").forEach(tr=>patchRow(tr,S.byId.get(+tr.dataset.id)));
   const rest=v.length-S.limit;
@@ -538,12 +578,21 @@ function renderBar(){
     ok=!!com;
   }
   $("#count").innerHTML=html;btn.disabled=!ok;
+  $("#own").disabled=S.sample||!S.rows.some(r=>r._st!=="removed"&&r._st!=="dup");
+  $("#addRow").disabled=S.sample;
   $("#fCom").classList.toggle("need",!S.sample&&!com);
   const withSec=S.rows.filter(r=>r.sectorFile).length;
   $("#secHelp").textContent=!S.sample&&withSec&&!$("#sector").value?`Ton fichier donne déjà un secteur pour ${withSec} contact${withSec>1?"s":""}. Choisis-en un ici pour les remplacer tous.`:"Choisis-le une fois : il s'applique à tous les contacts. Tu peux le changer sur une ligne.";
 }
 function index(){S.byId=new Map(S.rows.map(r=>[r.id,r]))}
-function renderAll(){index();renderChips();renderCols();renderTable();renderBar();$("#demo").hidden=!S.sample}
+function renderExtra(){
+  const used=new Set(Object.values(S.mapping));
+  S.extra=S.header.map((_,i)=>i).filter(i=>!used.has(i));
+  $("#extraTog").hidden=!S.extra.length;
+  $("#exN").textContent="("+S.extra.length+")";
+  $("#showExtra").checked=S.showExtra;
+}
+function renderAll(){index();renderExtra();renderChips();renderCols();renderTable();renderBar();$("#demo").hidden=!S.sample}
 function refresh(){
   compute();renderChips();renderBar();
   $("#rows").querySelectorAll("tr[data-id]").forEach(tr=>patchRow(tr,S.byId.get(+tr.dataset.id)));
@@ -574,12 +623,56 @@ async function saveFile(name,text){
     try{await d.save({filename:name,data:text});return "saved"}
     catch(e){return e&&e.code==="declined"?"declined":e&&e.code==="rate_limited"?"busy":"unavailable"}
   }
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
-  a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  downloadBlob(new Blob([text],{type:"text/csv;charset=utf-8"}),name);
   return "saved";
 }
+/* ---------- Fichier corrigé du sales (toutes ses colonnes) ---------- */
+function ownMatrix(){
+  const m=S.mapping,byCol=new Map();
+  for(const f in m)byCol.set(m[f],f);
+  const val=(r,f)=>({first:r.first,last:r.last,full:[r.first,r.last].filter(Boolean).join(" "),email:r.email,phone:r._phone,company:r._company,
+    job:r.job,sector:r._sector||r.sectorRaw,city:r.city})[f]||"";
+  const rows=S.rows.filter(r=>r._st!=="removed"&&r._st!=="dup");
+  const head=[],get=[];
+  S.header.forEach((h,i)=>{
+    const f=byCol.get(i);
+    head.push(!S.hasHeader&&f?FIELD_LABEL[f]:h);
+    get.push(f?r=>val(r,f):r=>(S.table[r.id]||[])[i]??"");
+  });
+  // Champs remplis par la page sans colonne d'origine (entreprise déduite, secteur choisi...) : ajoutés à la fin
+  const covered=f=>m[f]!==undefined||((f==="first"||f==="last")&&m.full!==undefined);
+  for(const [f,l] of FIELDS){
+    if(f==="full"||covered(f))continue;
+    if(rows.some(r=>val(r,f))){head.push(l);get.push(r=>val(r,f))}
+  }
+  return [head,...rows.map(r=>get.map(g=>g(r)))];
+}
+function ownName(ext){
+  const base=String(S.fileName||"contacts").replace(/\.[^.]+$/,"").replace(/[\\/:*?"<>|]+/g,"-").trim()||"contacts";
+  return base+"_corrige."+ext;
+}
+function downloadBlob(blob,name){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$("#own").addEventListener("click",async e=>{
+  const btn=e.currentTarget,label="Télécharger mon fichier corrigé",mat=ownMatrix(),n=mat.length-1;
+  const flash=t=>{btn.textContent=t;setTimeout(()=>{btn.textContent=label},3000)};
+  if($("#ownFmt").value==="xlsx"){
+    try{await loadExcelLib()}catch(err){flash("Excel indisponible : choisis CSV");return}
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mat),"Contacts");
+    downloadBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),ownName("xlsx"));
+  }else{
+    const d=S.delim,cell=v=>{v=String(v??"");return v.includes(d)||/["\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    const text="\ufeff"+mat.map(r=>r.map(cell).join(d)).join("\r\n")+"\r\n";
+    const res=await saveFile(ownName("csv"),text);
+    if(res!=="saved"){flash(res==="declined"?"Téléchargement annulé":"Téléchargement impossible ici");return}
+  }
+  flash(`Téléchargé (${n} contact${n>1?"s":""})`);
+});
+
 $("#dl").addEventListener("click",async()=>{
   const text=toCSV(),n=exportable().length,res=await saveFile(fileName(),text);
   const msg=$("#saved");$("#fallback").hidden=true;
@@ -602,26 +695,39 @@ $("#fbCopy").addEventListener("click",async e=>{
 });
 
 /* ---------- Événements ---------- */
+const patch=(r,o)=>{Object.assign(r,o);S.edits.set(r.id,Object.assign(S.edits.get(r.id)||{},o))};
 $("#rows").addEventListener("change",e=>{
+  const tr=e.target.closest("tr[data-id]");if(!tr)return;
+  const r=S.byId.get(+tr.dataset.id),v=e.target.value.trim();
+  if(e.target.dataset.x!==undefined){(S.table[r.id]=S.table[r.id]||[])[+e.target.dataset.x]=v;return}
   const f=e.target.dataset.f;if(!f)return;
-  const tr=e.target.closest("tr"),r=S.byId.get(+tr.dataset.id),v=e.target.value.trim();
-  if(f==="sector")r.sectorManual=v;
-  else if(f==="company")r.companyOwn=(r._guess&&v===r._company)?"":v;
-  else if(f==="email")r.email=v.toLowerCase();
-  else r[f]=v;
+  if(f==="sector")patch(r,{sectorManual:v});
+  else if(f==="company")patch(r,{companyOwn:(r._guess&&v===r._company)?"":v});
+  else if(f==="email")patch(r,{email:v.toLowerCase()});
+  else patch(r,{[f]:f==="first"||f==="last"?titleName(v):v});
   refresh();
   if(f==="phone"&&document.activeElement===e.target)e.target.value=r._phone;
   if(f==="email"&&document.activeElement===e.target)e.target.value=r.email;
 });
 $("#rows").addEventListener("click",e=>{
   if(!e.target.dataset.act)return;
-  const r=S.byId.get(+e.target.closest("tr").dataset.id);r.removed=!r.removed;refresh();
+  const r=S.byId.get(+e.target.closest("tr").dataset.id);patch(r,{removed:!r.removed});refresh();
 });
 $("#chips").addEventListener("click",e=>{
   const b=e.target.closest("[data-k]");if(!b)return;
   S.filter=b.dataset.k;S.limit=200;compute();renderChips();renderTable();$("#tw").scrollTop=0;
 });
 $("#more").addEventListener("click",()=>{S.limit+=200;renderTable()});
+$("#addRow").addEventListener("click",()=>{
+  const id=S.table.length;
+  S.table.push(Array(S.header.length).fill(""));
+  S.edits.set(id,{added:true});
+  S.rows.push({id,line:id+S.lineOffset,added:true,first:"",last:"",email:"",phone:"",companyOwn:"",job:"",city:"",sectorFile:"",sectorRaw:"",sectorManual:null,removed:false});
+  S.filter="all";compute();index();renderChips();renderTable();renderBar();
+  $("#tw").scrollTop=0;
+  const el=document.getElementById(`c${id}-first`);if(el)el.focus();
+});
+$("#showExtra").addEventListener("change",e=>{S.showExtra=e.target.checked;renderTable()});
 $("#colgrid").addEventListener("change",e=>{
   const f=e.target.dataset.map;if(!f)return;
   if(e.target.value==="")delete S.mapping[f];else S.mapping[f]=+e.target.value;
@@ -634,6 +740,7 @@ $("#commercial").addEventListener("change",e=>{
 });
 $("#sector").addEventListener("change",()=>{
   for(const r of S.rows)r.sectorManual=null;
+  for(const ed of S.edits.values())delete ed.sectorManual;
   refresh();
   if(S.filter==="error"&&!counts().error){S.filter="all";renderChips();renderTable()}
 });
